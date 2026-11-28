@@ -6,7 +6,6 @@ import FlowerSpinner from "./FlowerSpinner";
 import FrameBorder from "./FrameBorder";
 import HScrollDate from "./HScrollDate";
 import FlowerShower from "./FlowerShower";
-import HouseBg from "./HouseBg";
 import { HOUSE } from "./NightHouse";
 import { Bubble } from "./People";
 
@@ -22,9 +21,17 @@ const FLOWERS = [
 
 // The camera flies toward the door of the house. DOOR_L is that door in the loading painting;
 // DOOR_SHIFT slides it onto the door of the front-view artwork; at ZOOM x the two houses are the same size.
-const DOOR_L = { x: "60.95%", y: "51.7%" };
-const DOOR_SHIFT = { x: "-9.55%", y: "-1.2%" };
-const ZOOM = 4;
+// The decorated house stands in the loading painting (box HL, % of the stage). The camera zooms by exactly the amount that
+// makes it the same size and place as the house in the front-view scene (HOUSE) — one house, one continuous move.
+const HL = { l: 22, w: 56 };
+const HLH = (HL.w * 804 * 643) / 875 / 1634;
+const HL_T = 56.9 - HLH;
+const DOOR_LX = HL.l + HL.w * 0.495, DOOR_LY = HL_T + HLH * 0.45;
+const DOOR_FX = HOUSE.l + HOUSE.w * 0.495, DOOR_FY = HOUSE.t + ((HOUSE.w * 804 * 643) / 875 / 1634) * 0.45;
+const DOOR_L = { x: `${DOOR_LX.toFixed(2)}%`, y: `${DOOR_LY.toFixed(2)}%` };
+const ZOOM = HOUSE.w / HL.w;
+const DOOR_SHIFT = { x: `${(DOOR_FX - DOOR_LX).toFixed(2)}%`, y: `${(DOOR_FY - DOOR_LY).toFixed(2)}%` };
+const PLATE_T = { x: `${(-(DOOR_FX - DOOR_LX) / ZOOM).toFixed(3)}%`, y: `${(-(DOOR_FY - DOOR_LY) / ZOOM).toFixed(3)}%` };
 const FLY = 4.8;                                  // seconds
 const FLY_EASE = [0.45, 0, 0.25, 1] as const;     // slow start, glide, soft arrival
 const PLATE_AT = 2.5;                             // front-view house starts to resolve (seconds into the fly)
@@ -32,8 +39,8 @@ const PLATE_AT = 2.5;                             // front-view house starts to 
 // ---- the door scene (percentages of the front-view artwork) ----
 // the door of the decorated house, and where the groom and bride stand (all % of the 804 x 1634 stage)
 const DOOR = { l: 44.6, t: 46.4, w: 13.4, h: 8, seam: 51.3 };
-const GROOM = { l: 6, t: 70, w: 20.4, h: 28.5 };
-const BRIDE = { l: 54, t: 74.5, w: 31, h: 24 };
+const GROOM = { l: 45.5, t: 48.3, w: 5.69, h: 7.8 };
+const BRIDE = { l: 50.7, t: 49.5, w: 8.99, h: 6.6 };
 
 type Line = { who: "groom" | "bride"; text: string; ms: number };
 const TALK: Line[] = [
@@ -55,9 +62,12 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
   const [fly, setFly] = useState(false);
   const [arrived, setArrived] = useState(false);  // camera has reached the house
   const [climb, setClimb] = useState(false);       // they walk up the staircase to the door
-  const [camera, setCamera] = useState(false);     // the camera closes in on the door
+  const [camera, setCamera] = useState(false);
+  const [camY, setCamY] = useState(0);
+  const [still, setStill] = useState(false);   // the camera has stopped: switch from a zoom transform to a genuinely enlarged layout, so nothing is magnified from a small raster     // the camera closes in on the door
   const night = false;
   const [walk, setWalk] = useState(false);          // couple gliding in from both edges
+  const [bloom, setBloom] = useState(false);     // the corner flowers come back once the couple have arrived
   const [met, setMet] = useState(false);           // they have reached the door
   const [say, setSay] = useState<Line | null>(null);
   const [spark, setSpark] = useState(false);
@@ -114,12 +124,16 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
       setArrived(true);
       await wait(400);
       if (dead) return;
+      { const st = document.querySelector(".intro-stage") as HTMLElement | null; const rt = document.querySelector(".intro-root") as HTMLElement | null; if (st && rt) setCamY(rt.clientHeight / 2 - (DOOR.seam > 0 ? 0.504 : 0.5) * st.clientHeight); }   // bring the door to the middle of the screen, whatever its shape
       setCamera(true);                                  // the camera closes in on the door
-      await wait(3900);
+      await wait(3750);
+      setStill(true);                                   // …and, once it has stopped, draw everything at its real size
+      await wait(150);
       if (dead) return;
       setWalk(true);                                    // groom from the left, bride from the right
       await wait(3100);
       setMet(true);
+      setBloom(true);
       await wait(900);
       if (dead) return;
       await wait(1200);                                 // the two of them stand at the door
@@ -140,14 +154,14 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
   // feathered edge of the front-view artwork grows until it covers the whole frame
   const maskSize = useTransform(resolve, (v) => `${68 + 172 * v}% ${68 + 172 * v}%`);
   const plateOpacity = useTransform(resolve, [0, 0.4], [0, 1]);
-  const plateBlur = useTransform(resolve, (v) => `blur(${(1 - v) * 5}px)`);
+  const plateBlur = useTransform(resolve, () => "none");
   const feather = "radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%)";
 
   return (
     <div className={`intro-root select-none overflow-hidden ${dateReady ? "absolute left-0 top-0 w-full" : "fixed-shell"} z-50`} style={{ backgroundColor: dateReady ? "transparent" : night ? "#0b1544" : "#efe7d6", pointerEvents: dateReady ? "none" : "auto", transition: "background-color 2.6s", ...(dateReady ? { height: "100svh" } : {}) }}>
       <div className={`intro-stage ${dateReady ? "intro-ready" : ""}`}>
         {/* the camera: it closes in on the door once the house has come into view */}
-        <motion.div className="absolute inset-0" style={{ transformOrigin: `${DOOR.seam}% 50.4%` }} animate={{ scale: camera ? 4.3 : 1 }} transition={{ duration: 3.6, ease: [0.45, 0, 0.25, 1] }}>
+        <motion.div className="absolute" style={still ? { left: `${DOOR.seam * (1 - 4.3)}%`, top: `calc(${50.4 * (1 - 4.3)}% + ${camY}px)`, width: "430%", height: "430%" } : { inset: 0, transformOrigin: `${DOOR.seam}% 50.4%` }} animate={still ? { scale: 1, y: 0 } : { scale: camera ? 4.3 : 1, y: camera ? camY : 0 }} transition={still ? { duration: 0 } : { duration: 3.6, ease: [0.45, 0, 0.25, 1] }}>
           {/* ===== the world: village → house. One camera move; every layer travels at its own speed ===== */}
           <motion.div
             className="absolute inset-0"
@@ -156,9 +170,12 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
             transition={{ duration: FLY, ease: FLY_EASE }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <motion.img src="/intro/loading-base.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full" animate={{ filter: fly ? "blur(1.6px)" : "blur(0px)" }} transition={{ duration: FLY, ease: "easeIn" }} />
+            <motion.img src="/intro/loading-base.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full" animate={{ filter: "blur(0px)" }} transition={{ duration: FLY, ease: "easeIn" }} />
 
-            <div className="mist absolute left-0 top-[36%] h-[7%] w-[80%] rounded-full bg-white/35 blur-2xl" style={{ animationDuration: "70s", animationDelay: "-15s" }} />
+            {/* the decorated house, in the loading painting */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/intro/house.webp" alt="" draggable={false} className="absolute h-auto" style={{ left: `${HL.l}%`, top: `${HL_T}%`, width: `${HL.w}%`, filter: "drop-shadow(0 0.6cqw 0.8cqw rgba(60,40,20,0.25))" }} />
+          <div className="mist absolute left-0 top-[36%] h-[7%] w-[80%] rounded-full bg-white/35 blur-2xl" style={{ animationDuration: "70s", animationDelay: "-15s" }} />
             <div className="mist absolute left-0 top-[46%] h-[6%] w-[70%] rounded-full bg-white/30 blur-2xl" style={{ animationDuration: "95s", animationDelay: "-60s" }} />
             {[0, 1, 2].map((i) => (
               <motion.svg key={i} viewBox="0 0 32 12" className="absolute h-[1.1%] w-[4%] text-[#5b4a3a]/70" style={{ top: `${9 + i * 3.4}%`, left: "-6%" }} animate={{ x: ["0cqw", "118cqw"], y: [0, -8, 4, 0] }} transition={{ duration: 26 + i * 6, delay: i * 4, repeat: Infinity, ease: "linear" }}>
@@ -170,11 +187,13 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
                 (drawn at 1/ZOOM size so that it lands exactly full-frame when the camera arrives) */}
             <motion.div
               className="absolute inset-0"
-              style={{ transformOrigin: `${DOOR_L.x} ${DOOR_L.y}`, x: "2.3875%", y: "0.3%", scale: 1 / ZOOM, opacity: plateOpacity, filter: plateBlur, maskImage: feather, WebkitMaskImage: feather, maskSize, WebkitMaskSize: maskSize, maskPosition: "center", WebkitMaskPosition: "center", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
+              style={{ transformOrigin: `${DOOR_L.x} ${DOOR_L.y}`, x: PLATE_T.x, y: PLATE_T.y, scale: 1 / ZOOM, opacity: plateOpacity, filter: plateBlur, maskImage: feather, WebkitMaskImage: feather, maskSize, WebkitMaskSize: maskSize, maskPosition: "center", WebkitMaskPosition: "center", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <HouseBg />
-              <img src="/intro/house.webp" alt="" draggable={false} className="absolute h-auto" style={{ left: `${HOUSE.l}%`, top: `${HOUSE.t}%`, width: `${HOUSE.w}%` }} />
+              {/* drawn at 4.3x size and scaled back, so the browser keeps full resolution once the camera has zoomed in */}
+              <div className="absolute left-0 top-0" style={still ? { width: "100%", height: "100%" } : { width: "430%", height: "430%", transform: "scale(0.23256)", transformOrigin: "0 0" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/intro/house.webp" alt="" draggable={false} className="absolute h-auto" style={{ left: `${HOUSE.l}%`, top: `${HOUSE.t}%`, width: `${HOUSE.w}%` }} />
+              </div>
             </motion.div>
           </motion.div>
 
@@ -198,29 +217,39 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
             ))}
           </motion.div>
 
-          {/* loading spinner, made of flowers */}
-          <motion.div className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: "17.4%", width: "24%" }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: fly ? 0 : 1, scale: fly ? 0.8 : 1 }} transition={{ duration: fly ? 0.7 : 0.9, delay: fly ? 0 : 1.2 }}>
-            <FlowerSpinner />
-          </motion.div>
 
           {/* ===== the door: warm light pours out as they open it ===== */}
           <motion.div className="pointer-events-none absolute" style={{ left: `${DOOR.l}%`, top: `${DOOR.t}%`, width: `${DOOR.w}%`, height: `${DOOR.h}%`, background: "radial-gradient(ellipse at 50% 55%, #fffbe8 0%, #ffe39a 40%, #ffb43a 100%)", boxShadow: "0 0 9cqw 3cqw rgba(255,214,120,0.9)", opacity: 0 }} animate={{ opacity: doorOpen ? 1 : 0 }} transition={{ duration: 0.12 }} />
           {/* a sparkle where their hands meet the handles */}
           <motion.span className="pointer-events-none absolute block rounded-full" style={{ left: `${DOOR.seam}%`, top: "50.4%", width: "9cqw", height: "9cqw", marginLeft: "-4.5cqw", marginTop: "-4.5cqw", background: "radial-gradient(circle,#fff 0%,#ffe9a8 40%,transparent 70%)" }} initial={{ opacity: 0 }} animate={spark && !doorOpen ? { opacity: [0.2, 1, 0.4, 1], scale: [0.6, 1.3, 0.9, 1.4] } : { opacity: 0 }} transition={{ duration: 1.6, repeat: spark && !doorOpen ? Infinity : 0 }} />
-        </motion.div>
 
-        {/* ===== the groom and the bride, from the painting ===== */}
-        {([["groom", GROOM, "-80cqw", 0, "31cqw"], ["bride", BRIDE, "80cqw", 0.2, "-11cqw"]] as const).map(([name, box, fromX, d, toX]) => (
+        {/* ===== the groom and the bride: they stand on the first step below the door (drawn in house coordinates, so they stay
+              on that step at any screen shape; the camera scale makes them the right size) ===== */}
+        {([["groom", GROOM, "-22cqw", 0], ["bride", BRIDE, "22cqw", 0.2]] as const).map(([name, box, fromX, d]) => (
           <motion.div key={name} className="pointer-events-none absolute z-[5]" style={{ left: `${box.l}%`, top: `${box.t}%`, width: `${box.w}%`, height: `${box.h}%`, transformOrigin: "50% 100%" }}
             initial={{ x: fromX, opacity: 0 }}
-            animate={climb ? { x: toX, y: "-79cqw", scale: 0.3, opacity: doorOpen ? 0 : 1 } : walk ? { x: 0, y: 0, scale: 1, opacity: 1 } : { x: fromX, opacity: 0 }}
-            transition={climb ? { x: { duration: 3, ease: [0.4, 0, 0.4, 1], delay: d * 0.5 }, y: { duration: 3, ease: [0.4, 0, 0.4, 1], delay: d * 0.5 }, scale: { duration: 3, ease: [0.4, 0, 0.4, 1], delay: d * 0.5 }, opacity: { duration: 0.35 } } : { x: { duration: 3, ease: [0.25, 0.6, 0.3, 1], delay: d }, opacity: { duration: 0.4, delay: d } }}>
-            <motion.div className="h-full w-full origin-bottom" animate={(walk && !met) || (climb && !doorOpen) ? { y: ["0cqw", "-1.6cqw", "0cqw"], rotate: [0, name === "groom" ? 0.9 : -0.9, 0] } : { y: [0, -0.35, 0].map((v) => `${v}cqw`), rotate: 0 }} transition={(walk && !met) || (climb && !doorOpen) ? { duration: 0.55, repeat: Infinity, ease: "easeInOut" } : { duration: 3, repeat: Infinity, ease: "easeInOut" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/intro/${name}.webp`} alt="" draggable={false} className="h-full w-full" style={{ filter: night ? "brightness(0.88) saturate(1.05) drop-shadow(0 0 1.6cqw rgba(255,190,100,0.35))" : "drop-shadow(0 1.2cqw 1.2cqw rgba(60,30,10,0.3))", transition: "filter 2.6s" }} />
-            </motion.div>
+            animate={walk ? { x: 0, opacity: doorOpen ? 0 : 1 } : { x: fromX, opacity: 0 }}
+            transition={{ x: { duration: 3, ease: [0.25, 0.6, 0.3, 1], delay: d }, opacity: { duration: doorOpen ? 0.35 : 0.4, delay: doorOpen ? 0 : d } }}>
+            <div style={still ? { width: "100%", height: "100%" } : { width: "430%", height: "430%", transform: "scale(0.23256)", transformOrigin: "0 0" }}>
+              <motion.div className="h-full w-full origin-bottom" animate={walk && !met ? { y: ["0cqw", "-1.7cqw", "0cqw"], rotate: [0, name === "groom" ? 0.9 : -0.9, 0] } : { y: 0, rotate: 0 }} transition={walk && !met ? { duration: 0.55, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/intro/${name}.webp`} alt="" draggable={false} className="h-full w-full" style={{ filter: "drop-shadow(0 1.1cqw 1.3cqw rgba(60,30,10,0.35))" }} />
+              </motion.div>
+            </div>
           </motion.div>
         ))}
+        </motion.div>
+
+        {/* ===== the flowers return to the corners of the frame, swaying, once the couple have arrived ===== */}
+        <motion.div className="pointer-events-none absolute inset-0 z-[8]" initial={{ opacity: 0 }} animate={{ opacity: bloom && !doorOpen ? 1 : 0 }} transition={{ duration: doorOpen ? 0.3 : 1.6, ease: "easeOut" }} aria-hidden>
+          {FLOWERS.map((f) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <motion.img key={f.src} src={`/intro/${f.src}.webp`} alt="" draggable={false} className="absolute h-auto" style={{ left: `${f.l}%`, top: `${f.t}%`, width: `${f.w}%`, transformOrigin: f.o }} animate={{ rotate: [-f.r * 1.8, f.r * 1.8, -f.r * 1.8], scale: [1, 1.03, 1], y: ["0%", "-1.2%", "0%"] }} transition={{ duration: f.d, delay: f.delay, repeat: Infinity, ease: "easeInOut" }} />
+          ))}
+          {/* a few petals drifting through */}
+          {petals.slice(0, 9).map((p, i) => (<motion.span key={i} className="absolute block rounded-[60%_40%_60%_40%]" style={{ left: `${p.l}%`, top: "-3%", width: `${p.s * 0.12}cqw`, height: `${p.s * 0.09}cqw`, background: p.c, opacity: 0.85 }} animate={{ y: ["0cqh", "110cqh"], x: [0, p.x], rotate: [0, 520] }} transition={{ duration: p.d, delay: p.t * 0.3, repeat: Infinity, ease: "linear" }} />))}
+        </motion.div>
+
         {/* ===== the next frame comes out of the door, and grows to fill the screen ===== */}
         {/* the light that floods out of the door and carries us to the next page (transform + opacity only, so it stays smooth) */}
         <motion.div className="pointer-events-none absolute z-[9] rounded-full" style={{ left: `${DOOR.seam}%`, top: "50.5%", width: "230cqw", height: "230cqw", marginLeft: "-115cqw", marginTop: "-115cqw", background: "radial-gradient(circle, #ffffff 0%, #fff6d0 30%, #ffe39a 52%, rgba(255,214,120,0) 70%)", willChange: "transform, opacity" }}
@@ -243,14 +272,14 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
             {/* soft vignette keeps the lettering readable */}
             <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0) 40%, rgba(25,6,0,0.35) 100%)" }} />
 
-            <div className="absolute left-1/2" style={{ top: "6.2%", width: "min(100cqw, 50cqh)", transform: "translateX(-50%)", containerType: "inline-size" }}>
+            <div className="absolute left-1/2" style={{ top: "4.6%", width: "min(100cqw, 50cqh)", transform: "translateX(-50%)", containerType: "inline-size" }}>
               <div className="text-center" style={{ color: "#f1dbb2", fontFamily: "var(--font-cormorant), serif", textShadow: "0 2px 12px rgba(30,8,0,0.7)" }}>
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={namesOn ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }} transition={{ duration: 1.2 }} style={{ fontSize: "6.4cqw", letterSpacing: "0.42em", fontWeight: 500, paddingLeft: "0.42em" }}>SAVE THE DATE</motion.div>
                 <motion.div initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ duration: 1.2, delay: 0.5 }} style={{ fontSize: "5cqw", fontStyle: "italic", marginTop: "1.2cqw", color: "#e8cf9e" }}>for the wedding of</motion.div>
-                {[["A", "BHISHEK", 0.9], ["S", "TUTI", 2.4]].map(([cap, rest, d], row) => (
+                {[["S", "TUTI", 0.9], ["A", "BHISHEK", 2.4]].map(([cap, rest, d], row) => (
                   <div key={row}>
                     {row === 1 && <motion.div initial={{ opacity: 0, scale: 0 }} animate={namesOn ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }} transition={{ delay: 2, type: "spring", stiffness: 120 }} style={{ fontSize: "9cqw", lineHeight: 1, color: "#e0b95c", fontWeight: 400 }}>&amp;</motion.div>}
-                    <h2 className="whitespace-nowrap" style={{ fontSize: "16cqw", lineHeight: 1.1, fontWeight: 500, letterSpacing: "0.06em", marginTop: row === 0 ? "2.4cqw" : 0, color: "#f6e4bd" }} aria-label={`${cap}${rest}`}>
+                    <h2 className="whitespace-nowrap" style={{ fontSize: "13cqw", lineHeight: 1.02, fontWeight: 500, letterSpacing: "0.06em", marginTop: row === 0 ? "1.4cqw" : 0, color: "#f6e4bd" }} aria-label={`${cap}${rest}`}>
                       {`${cap}${rest}`.split("").map((ch, i) => (
                         <motion.span key={i} aria-hidden className="inline-block" style={{ fontSize: i === 0 ? "1em" : "0.74em" }} initial={{ opacity: 0, y: "3cqw", filter: "blur(8px)" }} animate={namesOn ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: "3cqw", filter: "blur(8px)" }} transition={{ delay: (d as number) + i * 0.08, duration: 0.8, ease: "easeOut" }}>{ch}</motion.span>
                       ))}
@@ -261,7 +290,7 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
                   <span style={{ height: 1, flex: 1, background: "linear-gradient(90deg, transparent, #d9a93a)" }} /><span style={{ color: "#e0b95c", fontSize: "5cqw" }}>❖</span><span style={{ height: 1, flex: 1, background: "linear-gradient(270deg, transparent, #d9a93a)" }} />
                 </motion.div>
               </div>
-              <div className="relative" style={{ marginTop: "4cqw", pointerEvents: "auto" }}>
+              <div className="relative" style={{ marginTop: "-6cqw", pointerEvents: "auto" }}>
                 <HScrollDate enabled={dateReady} light hint="Pull to unroll the date" />
               </div>
             </div>
@@ -284,7 +313,15 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
       {/* the "Shadi Wala Ghar" banner — hangs from the top of the loading page, above the flower spinner; it lifts away when the camera starts flying */}
       <div className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2" style={{ top: 0, width: "min(94cqw, 520px)" }}>
         <div className="mx-auto" style={{ marginTop: "1svh" }}>
-          <FlowerBanner text="Shadi Wala Ghar" show={!fly} />
+          {/* the invocation, above the banner with a little gap; it dissolves once the zoom begins */}
+          <motion.p className="font-deva text-center" style={{ marginBottom: "3.4cqw", fontSize: "5cqw", lineHeight: 1.3, color: "#7a4716", textShadow: "0 1px 0 rgba(255,255,255,0.7), 0 0 10px rgba(255,246,222,0.95)", letterSpacing: "0.04em" }} initial={{ opacity: 0 }} animate={{ opacity: camera ? 0 : 1 }} transition={camera ? { duration: 1.4, ease: "easeIn" } : { delay: 1.4, duration: 1.4 }}>
+            || ॐ श्री गणेशाय नमः ||
+          </motion.p>
+          <FlowerBanner text="Shadi Wala Ghar" show={!camera} />
+          {/* loading spinner, made of flowers — in the flow under the banner, so it can never hide behind it */}
+          <motion.div className="pointer-events-none mx-auto" style={{ width: "14%", marginTop: "1.6cqw" }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: fly ? 0 : 1, scale: fly ? 0.8 : 1 }} transition={{ duration: fly ? 0.7 : 0.9, delay: fly ? 0 : 1.2 }}>
+            <FlowerSpinner />
+          </motion.div>
         </div>
       </div>
     </div>

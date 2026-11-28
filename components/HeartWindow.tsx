@@ -167,7 +167,6 @@ export default function HeartWindow() {
         </div>
       </div>
       <p className="mt-8 text-center italic text-[#fff0cf]" style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "1.15rem", fontWeight: 600, textShadow: "0 1px 8px rgba(5,8,30,0.95), 0 0 14px rgba(5,8,30,0.7)" }}>From the hills to the plains, a heart finds its way.</p>
-      <p className="mt-1 text-center text-xs font-semibold uppercase tracking-[0.3em] text-[#f1dbb2]" style={{ textShadow: "0 1px 8px rgba(5,8,30,0.95)" }}>Tap to send another</p>
     </div>
   );
 }

@@ -37,6 +37,7 @@ export function Woman({ x, y, s = 1, pose = "stand", arms = "down", skirt = "#c0
   const L = arm(-1, arms), R = arm(1, arms);
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <g className="folk" style={{ animationDelay: `${-((x * 7 + y * 3) % 40) / 10}s` }}>
       {/* lower body */}
       {pose === "sit"
         ? (<g><ellipse cx="0" cy="2" rx="86" ry="11" fill="#000" opacity="0.15" /><path d="M-82 0 Q-86 -46 -34 -62 L34 -62 Q86 -46 82 0 Q0 16 -82 0Z" fill={skirt} /><path d="M-82 0 Q0 16 82 0" fill="none" stroke="#f2c75c" strokeWidth="5" /><ellipse cx="-58" cy="-2" rx="20" ry="9" fill={SKIN} /><ellipse cx="58" cy="-2" rx="20" ry="9" fill={SKIN} /></g>)
@@ -63,6 +64,7 @@ export function Woman({ x, y, s = 1, pose = "stand", arms = "down", skirt = "#c0
         {shawl !== "none" && shawlOn && <path d="M-30 -262 Q-32 -312 0 -314 Q32 -312 30 -262 Q26 -286 0 -290 Q-26 -286 -30 -262Z" fill={fill} stroke="#00000030" strokeWidth="1.4" />}
         <path d="M-6 -262 Q0 -256 6 -262" stroke="#00000028" strokeWidth="1.6" fill="none" />
       </g>
+      </g>
     </g>
   );
 }
@@ -72,6 +74,7 @@ export function Man({ x, y, s = 1, pose = "stand", arms = "down", kurta = "#f4ef
   const L = arm(-1, arms), R = arm(1, arms);
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <g className="folk" style={{ animationDelay: `${-((x * 5 + y * 2) % 40) / 10}s` }}>
       {pose === "sit"
         ? (<g><ellipse cx="0" cy="2" rx="90" ry="11" fill="#000" opacity="0.15" /><path d="M-86 0 Q-92 -40 -40 -58 L40 -58 Q92 -40 86 0 Q0 14 -86 0Z" fill={pants} stroke="#00000020" strokeWidth="1.6" /><path d="M-60 -8 H60" stroke="#00000018" strokeWidth="2" /><ellipse cx="-62" cy="-3" rx="20" ry="9" fill="#7a5a3a" /><ellipse cx="62" cy="-3" rx="20" ry="9" fill="#7a5a3a" /></g>)
         : (<g><ellipse cx="0" cy="3" rx="50" ry="7" fill="#000" opacity="0.15" /><path d="M-30 -112 H-2 L-4 0 H-32Z M2 -112 H30 L32 0 H4Z" fill={pants} stroke="#00000020" strokeWidth="1.6" /><ellipse cx="-20" cy="2" rx="18" ry="6" fill="#6a4a2a" /><ellipse cx="20" cy="2" rx="18" ry="6" fill="#6a4a2a" /></g>)}
@@ -88,6 +91,7 @@ export function Man({ x, y, s = 1, pose = "stand", arms = "down", kurta = "#f4ef
         <rect x="-28" y="-284" width="56" height="9" rx="2" fill={capBand} />
         <path d="M-10 -266 Q0 -260 10 -266" stroke="#00000028" strokeWidth="1.6" fill="none" />
         <path d="M-12 -258 Q0 -250 12 -258" stroke={HAIR} strokeWidth="3.2" fill="none" strokeLinecap="round" opacity="0.8" />
+      </g>
       </g>
     </g>
   );

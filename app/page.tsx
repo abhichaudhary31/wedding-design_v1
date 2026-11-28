@@ -9,8 +9,11 @@ import Intro from "@/components/Intro";
 import MeadowEdge from "@/components/MeadowEdge";
 import MusicPlayer from "@/components/MusicPlayer";
 import Reveal from "@/components/Reveal";
-import Story from "@/components/Story";
-import StoryBackground from "@/components/StoryBackground";
+// "Our Story" timeline is switched off for now (see SHOW_STORY). To bring it back, set SHOW_STORY = true and uncomment these imports
+// and the two <Story /> / <StoryBackground /> lines below.
+// import Story from "@/components/Story";
+// import StoryBackground from "@/components/StoryBackground";
+const SHOW_STORY = false;
 import WorldBackground from "@/components/WorldBackground";
 
 const card = "mx-auto max-w-md rounded-[2rem] border-2 border-[#d9a93a] bg-[#fff8e6]/92 px-5 py-8 text-center shadow-[inset_0_0_0_3px_#fff3d2,0_10px_24px_rgba(90,58,22,0.3)] backdrop-blur-sm";
@@ -37,10 +40,8 @@ export default function Home() {
         const enter = clamp((vh * 1.2 - r.top) / (vh * 0.95));      // the night comes in as the story section nears the screen…
         const leave = clamp((vh * 0.85 - r.bottom) / (vh * 0.8));   // …and drains away once the story has ended
         const v = enter * (1 - leave);
-        storyEnter.set(enter); storyLeave.set(leave);
         night.set(clamp((vh * 2.2 - r.top) / (vh * 1.4)));
-        storyP.set(v);
-        setStory(v > 0.5);
+        if (SHOW_STORY) { storyEnter.set(enter); storyLeave.set(leave); storyP.set(v); setStory(v > 0.5); }
       });
     };
     check();
@@ -53,7 +54,7 @@ export default function Home() {
     <main className="app-shell @container relative min-h-screen">
       <MusicPlayer storyEnter={storyEnter} storyLeave={storyLeave} storyP={storyP} />
       <WorldBackground night={night} />
-      <StoryBackground p={storyP} />
+      {/* SHOW_STORY && <StoryBackground p={storyP} /> */}
       <AmbientLife night={night} />
       <MeadowEdge show={ready && !story} />
       <Intro onReady={() => setReady(true)} storyP={storyP} />
@@ -75,16 +76,21 @@ export default function Home() {
           <Reveal className="mt-12"><HeartWindow /></Reveal>
         </section>
 
-        <div ref={storyRef}><Story /></div>
+        {/* the anchor that drives the morning-to-evening village; the Our Story timeline itself is switched off for now */}
+        <div ref={storyRef}>{/* SHOW_STORY && <Story /> */}</div>
 
         {/* CLOSING */}
         <section className="relative pb-[22svh] pt-[8svh]">
           <Reveal className={card}>
             <p className="font-deva text-2xl text-[#9a6b1e]">आपकी उपस्थिति ही हमारा आशीर्वाद है</p>
             <h2 className="font-script mt-2 py-3 text-6xl leading-[1.3] text-[#8a5a1a]">See you there!</h2>
-            <p className="mx-auto mt-3 max-w-xs text-lg italic leading-relaxed text-[#4a3216]" style={{ fontFamily: "var(--font-cormorant), serif", fontWeight: 500 }}>
-              From the hills of Devbhoomi to the fields of Muzaffarnagar — your blessings will make our journey complete.
-            </p>
+            <div className="mx-auto mt-4 max-w-xs">
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9a6b1e]">With best compliments from</p>
+              <p className="mt-2 text-lg leading-snug text-[#4a3216]" style={{ fontFamily: "var(--font-cormorant), serif", fontWeight: 600 }}>
+                Mrs. Sarita Kandpal and<br />Mr. Shekhar Chandra Kandpal
+              </p>
+              <p className="mt-2 text-lg leading-snug text-[#4a3216]" style={{ fontFamily: "var(--font-cormorant), serif", fontWeight: 600 }}>Somya, Anvesh and Mahalakshmi 🙏🏻</p>
+            </div>
             <p className="mt-6 text-base font-semibold tracking-[0.3em] text-[#8a5a1a]">— ABHISHEK &amp; STUTI —</p>
           </Reveal>
         </section>

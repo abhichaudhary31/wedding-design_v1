@@ -61,8 +61,8 @@ export default function MusicPlayer({ storyEnter, storyLeave, storyP }: { storyE
 
   return (
     <>
-      <audio ref={a1} src="/intro/music.mp3" loop preload="auto" />
-      <audio ref={a2} src="/intro/story-music.mp3" loop preload="auto" />
+      <audio ref={a1} src="/audio/opening.mp3" loop preload="auto" />
+      <audio ref={a2} src="/audio/story.mp3" loop preload="auto" />
       {!done && (
         <button
           onClick={(e) => { e.stopPropagation(); setMuted((m) => !m); if (!playingRef.current) start(); }}

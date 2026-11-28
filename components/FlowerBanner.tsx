@@ -79,8 +79,8 @@ export default function FlowerBanner({ text, show }: { text: string; show: boole
       className="relative mx-auto origin-top"
       style={{ width: "100%", aspectRatio: "1000 / 330", containerType: "inline-size" }}
       initial={{ y: "-130%", rotate: 0 }}
-      animate={show ? { y: 0, rotate: [3.2, -2.2, 1.4, -0.8, 0.4, 0] } : { y: "-130%" }}
-      transition={show ? { y: { type: "spring", stiffness: 70, damping: 11 }, rotate: { duration: 3.2, ease: "easeOut" } } : { duration: 0.3 }}
+      animate={show ? { y: 0, opacity: 1, rotate: [3.2, -2.2, 1.4, -0.8, 0.4, 0] } : { y: "-135%", opacity: 0.2, rotate: 0 }}
+      transition={show ? { y: { type: "spring", stiffness: 70, damping: 11 }, rotate: { duration: 3.2, ease: "easeOut" } } : { y: { duration: 3.4, ease: [0.45, 0, 0.25, 1] }, opacity: { duration: 3.4, ease: "easeIn" }, rotate: { duration: 0.6 } }}
     >
       {/* the plaque */}
       <div className="absolute rounded-[4.6cqw] shadow-[0_1.2cqw_2.4cqw_rgba(70,40,10,0.35)]" style={{ left: "5%", right: "5%", top: "15.2%", bottom: "12.1%", background: "linear-gradient(180deg,#fff9ea 0%,#f9e9c2 100%)", border: "0.5cqw solid #d9a93a", boxShadow: "inset 0 0 0 0.9cqw #fff3d2, inset 0 0 0 1.2cqw rgba(217,169,58,0.55), 0 1.2cqw 2.4cqw rgba(70,40,10,0.35)" }} />

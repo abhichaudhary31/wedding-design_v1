@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import EventFx from "./EventFx";
 import { Back, DotDefs, Man, Woman } from "./FlatFolk";
 
 // Six original illustrations, one per function, drawn in code. Each is an SVG backdrop with Abhishek and Stuti in front.
@@ -187,6 +188,8 @@ function Suwal() {
         {[[-80, -6], [-40, 4], [0, -8], [42, 4], [84, -4], [-60, -16], [20, -18], [64, -14]].map(([x, y], i) => (<g key={i}><ellipse cx={x} cy={y} rx="17" ry="9" fill={["#f3c46a", "#e8a84a", "#f6d98a", "#d9923a"][i % 4]} stroke="#9a6a1a" strokeWidth="1.2" /><path d={`M${x - 8} ${y} q8 -5 16 0`} stroke="#9a6a1a" strokeWidth="1.2" fill="none" /></g>))}</g>
       <rect x="64" y="560" width="120" height="14" rx="7" fill="#8a5a2a" transform="rotate(-8 124 567)" /><rect x="52" y="560" width="18" height="16" rx="6" fill="#6a4218" transform="rotate(-8 124 567)" />
       <Diya x={470} y={590} s={1.2} /><Diya x={510} y={604} s={0.9} />
+      {[0, 1, 2].map((i) => (<path key={`b${i}`} className="bird-fly" style={{ animationDuration: `${18 + i * 5}s`, animationDelay: `${-i * 6}s`, transformBox: "fill-box" }} d={`M${40 + i * 60} ${60 + i * 26} q9 -9 18 0 q9 -9 18 0`} fill="none" stroke="#3a4656" strokeWidth="2.4" strokeLinecap="round" />))}
+      {[0, 1, 2].map((i) => (<circle key={`st${i}`} className="smoke" style={{ animationDelay: `${i * 1.6}s`, animationDuration: "5s" }} cx={260 + i * 22} cy={540} r="12" fill="#ffffff" opacity="0.5" />))}
       <Petals colors={["#d4141c", "#ffbf47", "#ffffff"]} n={10} />
           <DotDefs />
       <Woman x={283} y={530} s={0.76} pose="sit" arms="hold" skirt="#3fb5b0" blouse="#f0b27a" />
@@ -223,18 +226,23 @@ function Wedding() {
 
 const SCENES: Record<string, () => ReactNode> = { sangeet: Sangeet, suwal: Suwal, wedding: Wedding };
 // pictures supplied for these three functions
-const PICS: Record<string, { src: string; ratio: string; pos: string }> = {
-  ganesh: { src: "/intro/events/ganesh.webp", ratio: "1015 / 1581", pos: "50% 50%" },
-  mehndi: { src: "/intro/events/mehndi.webp", ratio: "566 / 840", pos: "50% 0%" },
-  haldi: { src: "/intro/events/haldi.webp", ratio: "566 / 800", pos: "50% 12%" },
+const PICS: Record<string, { src: string; ratio: string }> = {
+  sangeet: { src: "/intro/events/sangeet.webp", ratio: "768 / 1100" },
+  mehndi: { src: "/intro/events/mehndi.webp", ratio: "692 / 1027" },
+  haldi: { src: "/intro/events/haldi.webp", ratio: "768 / 1085" },
+  ganesh: { src: "/intro/events/ganesh-puja.webp", ratio: "896 / 1200" },
+  suwal: { src: "/intro/events/suwal.webp", ratio: "768 / 1119" },
+  wedding: { src: "/intro/events/wedding.webp", ratio: "848 / 1264" },
 };
 export default function EventArt({ id }: { id: string }) {
   const pic = PICS[id];
   if (pic) {
     return (
       <div className="relative w-full overflow-hidden" style={{ aspectRatio: pic.ratio }}>
+        {/* the picture drifts and breathes, like a slow camera move */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pic.src} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ objectFit: "cover", objectPosition: pic.pos }} />
+        <img src={pic.src} alt="" draggable={false} className="kenburns absolute inset-0 h-full w-full" style={{ animationDuration: `${16 + (id.length % 4) * 3}s` }} />
+        <EventFx id={id} />
       </div>
     );
   }
