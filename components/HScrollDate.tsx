@@ -1,6 +1,6 @@
 "use client";
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 const ROD = 5;        // rod thickness (u)
 const H = 25;         // scroll height (u)
@@ -24,38 +24,20 @@ function VRod({ glow = false }: { glow?: boolean }) {
 export default function HScrollDate({ enabled, unit = 1.02, light = false, hint = "Pull to unroll the date" }: { enabled: boolean; unit?: number; light?: boolean; hint?: string }) {
   const w = useMotionValue(ROLLED);
   const rootRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x0: number; w0: number; pxPer: number } | null>(null);
-  const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
-  const [dragging, setDragging] = useState(false);
 
   const paperW = useTransform(w, (v) => `calc(${v} * var(--u))`);
   const textOpacity = useTransform(w, [ROLLED + 4, OPEN * 0.8], [0, 1]);
 
   const finish = () => { if (done) return; setDone(true); animate(w, OPEN, { type: "spring", stiffness: 90, damping: 15 }); };
 
-  const onDown = (e: React.PointerEvent) => {
+  // it unrolls by itself a moment after it appears — nothing to touch
+  useEffect(() => {
     if (!enabled || done) return;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const total = (OPEN + 2 * ROD) * 1;
-    const pxPer = (rootRef.current?.getBoundingClientRect().width ?? 300) / total;
-    drag.current = { x0: e.clientX, w0: w.get(), pxPer };
-    setTouched(true); setDragging(true);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    const next = Math.min(OPEN + 2, Math.max(ROLLED, d.w0 + (e.clientX - d.x0) / d.pxPer));
-    w.set(next);
-    if (next >= OPEN * 0.8) { drag.current = null; setDragging(false); finish(); }
-  };
-  const onUp = () => {
-    const d = drag.current; drag.current = null; setDragging(false);
-    if (!d || done) return;
-    if (w.get() > OPEN * 0.45) finish(); else animate(w, ROLLED, { type: "spring", stiffness: 170, damping: 14 });
-  };
+    const t = setTimeout(() => { setDone(true); animate(w, OPEN, { duration: 3.4, ease: [0.45, 0, 0.25, 1] }); }, 1400);
+    return () => clearTimeout(t);
+  }, [enabled, done, w]);
 
-  const ink = light ? "#f6e3b8" : "#6b4a2a";
   return (
     <div ref={rootRef} className="relative mx-auto" style={{ ["--u" as string]: `${unit}cqw`, width: `calc(${OPEN + 2 * ROD} * var(--u))`, maxWidth: "100%" }}>
       <div className="flex items-start justify-start" style={{ height: `calc(${H} * var(--u))` }}>
@@ -74,18 +56,10 @@ export default function HScrollDate({ enabled, unit = 1.02, light = false, hint 
             </div>
           </motion.div>
         </motion.div>
-        {/* the handle rod, dragged to the right */}
-        <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} style={{ touchAction: "none", cursor: done ? "default" : dragging ? "grabbing" : "grab", paddingInline: "calc(2.5 * var(--u))", marginInline: "calc(-2.5 * var(--u))", position: "relative", zIndex: 2, pointerEvents: enabled && !done ? "auto" : "none" }}>
+        {/* the right-hand rod rides along the edge of the paper as it unrolls */}
+        <div style={{ position: "relative", zIndex: 2, marginInline: "calc(-2.5 * var(--u))", paddingInline: "calc(2.5 * var(--u))", pointerEvents: "none" }}>
           <VRod glow={enabled && !done} />
         </div>
-        <AnimatePresence>
-          {enabled && !touched && !done && (
-            <motion.div key="hint" className="pointer-events-none flex flex-col justify-center" style={{ height: "100%", marginLeft: "calc(3 * var(--u))", color: ink, textShadow: light ? "0 1px 6px rgba(30,8,0,0.9)" : "0 0 6px #fff8e6" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.6 }}>
-              <motion.span style={{ fontSize: "calc(6 * var(--u))", lineHeight: 1 }} animate={{ x: ["calc(-0.6 * var(--u))", "calc(2 * var(--u))", "calc(-0.6 * var(--u))"] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>→</motion.span>
-              <span className="italic" style={{ fontSize: "calc(3.4 * var(--u))", fontFamily: "var(--font-cormorant), serif", letterSpacing: "0.04em", maxWidth: "calc(22 * var(--u))", lineHeight: 1.2 }}>{hint}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
       {done && Array.from({ length: 22 }, (_, i) => {
         const a = (i / 22) * Math.PI * 2, d = 24 + (i % 4) * 8;

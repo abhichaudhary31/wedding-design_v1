@@ -5,6 +5,7 @@ import AmbientLife from "@/components/AmbientLife";
 import Countdown from "@/components/Countdown";
 import EventFrames from "@/components/EventFrames";
 import HeartWindow from "@/components/HeartWindow";
+import EnterGate from "@/components/EnterGate";
 import Intro from "@/components/Intro";
 import MeadowEdge from "@/components/MeadowEdge";
 import MusicPlayer from "@/components/MusicPlayer";
@@ -20,6 +21,7 @@ const card = "mx-auto max-w-md rounded-[2rem] border-2 border-[#d9a93a] bg-[#fff
 
 export default function Home() {
   const [ready, setReady] = useState(false);
+  const [entered, setEntered] = useState(false);   // the cover has been tapped: music starts and the opening begins
   const [story, setStory] = useState(false);
   const storyEnter = useMotionValue(0);   // 0 → 1 as the story approaches
   const storyLeave = useMotionValue(0);   // 0 → 1 as the story passes
@@ -57,11 +59,12 @@ export default function Home() {
       {/* SHOW_STORY && <StoryBackground p={storyP} /> */}
       <AmbientLife night={night} />
       <MeadowEdge show={ready && !story} />
-      <Intro onReady={() => setReady(true)} storyP={storyP} />
+      <EnterGate open={entered} onEnter={() => setEntered(true)} />
+      {entered && <Intro onReady={() => setReady(true)} storyP={storyP} />}
 
       <div className="relative z-10" style={{ paddingInline: "calc(min(5.2cqw, 26px) + 16px)" }}>
         {/* the opening frame (Ganesh ji, the names and the scroll) lives in this first screen */}
-        <section className="relative" style={{ height: "100svh" }}>
+        <section className="relative" style={{ height: "114svh" }}>
         </section>
 
         {/* the functions: one illustrated frame each, dissolving into one another */}
@@ -82,16 +85,15 @@ export default function Home() {
         {/* CLOSING */}
         <section className="relative pb-[22svh] pt-[8svh]">
           <Reveal className={card}>
-            <p className="font-deva text-2xl text-[#9a6b1e]">आपकी उपस्थिति ही हमारा आशीर्वाद है</p>
-            <h2 className="font-script mt-2 py-3 text-6xl leading-[1.3] text-[#8a5a1a]">See you there!</h2>
-            <div className="mx-auto mt-4 max-w-xs">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9a6b1e]">With best compliments from</p>
-              <p className="mt-2 text-lg leading-snug text-[#4a3216]" style={{ fontFamily: "var(--font-cormorant), serif", fontWeight: 600 }}>
-                Mrs. Sarita Kandpal and<br />Mr. Shekhar Chandra Kandpal
-              </p>
-              <p className="mt-2 text-lg leading-snug text-[#4a3216]" style={{ fontFamily: "var(--font-cormorant), serif", fontWeight: 600 }}>Somya, Anvesh and Mahalakshmi 🙏🏻</p>
+            <p className="font-deva text-2xl text-[#9a6b1e]">आपकी उपस्थिति ही हमारे लिए आशीर्वाद है।</p>
+            <h2 className="font-script mt-2 py-3 text-5xl leading-[1.3] text-[#8a5a1a]">Looking forward to welcome you</h2>
+            <div className="mx-auto mt-3 max-w-xs text-lg leading-snug text-[#4a3216]">
+              <p>Mrs. Radha and Mr. Prakash Chandra Kandpal</p>
+              <p className="mt-2">Mrs. Hema and Mr. Ramesh Chandra Kandpal</p>
+              <p className="mt-2">Somya, Anvesh</p>
+              <p className="mt-2">Shalini, Divyanshu, Gaurav</p>
+              <p className="mt-2">Mahalakshmi</p>
             </div>
-            <p className="mt-6 text-base font-semibold tracking-[0.3em] text-[#8a5a1a]">— ABHISHEK &amp; STUTI —</p>
           </Reveal>
         </section>
       </div>

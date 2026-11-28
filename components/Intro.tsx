@@ -2,6 +2,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import FlowerBanner from "./FlowerBanner";
+import FlowerBunches from "./FlowerBunches";
 import FlowerSpinner from "./FlowerSpinner";
 import FrameBorder from "./FrameBorder";
 import HScrollDate from "./HScrollDate";
@@ -11,13 +12,6 @@ import { Bubble } from "./People";
 
 // Stage 1: the "Shaadi ka Ghar" loading frame (first design image), then a camera move into the house.
 // Artwork coordinates are percentages of the 804x1634 design crop.
-const FLOWERS = [
-  { src: "fl-tl", l: 0, t: 52.02, w: 17.41, o: "0% 100%", r: 1.8, d: 5.2, delay: 0 },
-  { src: "fl-lily", l: 13.06, t: 66.1, w: 26.74, o: "30% 100%", r: 2.6, d: 4.6, delay: 0.6 },
-  { src: "fl-bl", l: 0, t: 75.28, w: 39.8, o: "0% 100%", r: 1.4, d: 5.8, delay: 0.3 },
-  { src: "fl-mr", l: 82.09, t: 56.3, w: 17.91, o: "100% 100%", r: 1.8, d: 5, delay: 0.9 },
-  { src: "fl-br", l: 63.43, t: 74.36, w: 36.57, o: "100% 100%", r: 1.4, d: 6.2, delay: 0.5 },
-];
 
 // The camera flies toward the door of the house. DOOR_L is that door in the loading painting;
 // DOOR_SHIFT slides it onto the door of the front-view artwork; at ZOOM x the two houses are the same size.
@@ -158,7 +152,7 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
   const feather = "radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%)";
 
   return (
-    <div className={`intro-root select-none overflow-hidden ${dateReady ? "absolute left-0 top-0 w-full" : "fixed-shell"} z-50`} style={{ backgroundColor: dateReady ? "transparent" : night ? "#0b1544" : "#efe7d6", pointerEvents: dateReady ? "none" : "auto", transition: "background-color 2.6s", ...(dateReady ? { height: "100svh" } : {}) }}>
+    <div className={`intro-root select-none overflow-hidden ${dateReady ? "absolute left-0 top-0 w-full" : "fixed-shell"} z-50`} style={{ backgroundColor: dateReady ? "transparent" : night ? "#0b1544" : "#efe7d6", pointerEvents: dateReady ? "none" : "auto", transition: "background-color 2.6s", ...(dateReady ? { height: "114svh" } : {}) }}>
       <div className={`intro-stage ${dateReady ? "intro-ready" : ""}`}>
         {/* the camera: it closes in on the door once the house has come into view */}
         <motion.div className="absolute" style={still ? { left: `${DOOR.seam * (1 - 4.3)}%`, top: `calc(${50.4 * (1 - 4.3)}% + ${camY}px)`, width: "430%", height: "430%" } : { inset: 0, transformOrigin: `${DOOR.seam}% 50.4%` }} animate={still ? { scale: 1, y: 0 } : { scale: camera ? 4.3 : 1, y: camera ? camY : 0 }} transition={still ? { duration: 0 } : { duration: 3.6, ease: [0.45, 0, 0.25, 1] }}>
@@ -204,10 +198,7 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
             animate={{ scale: fly ? 4.4 : 1, opacity: fly ? 0 : 1, filter: fly ? "blur(3px)" : "blur(0px)" }}
             transition={{ scale: { duration: FLY * 0.8, ease: [0.55, 0, 0.55, 1] }, opacity: { duration: 0.9, delay: FLY * 0.8 - 0.9 }, filter: { duration: FLY * 0.8 } }}
           >
-            {FLOWERS.map((f) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <motion.img key={f.src} src={`/intro/${f.src}.webp`} alt="" draggable={false} className="absolute h-auto" style={{ left: `${f.l}%`, top: `${f.t}%`, width: `${f.w}%`, transformOrigin: f.o }} animate={{ rotate: [-f.r, f.r, -f.r], scale: [1, 1.018, 1] }} transition={{ duration: f.d, delay: f.delay, repeat: Infinity, ease: "easeInOut" }} />
-            ))}
+            <FlowerBunches />
           </motion.div>
 
           {/* petals drifting down (not part of the world, so they never get blown up) */}
@@ -242,10 +233,7 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
 
         {/* ===== the flowers return to the corners of the frame, swaying, once the couple have arrived ===== */}
         <motion.div className="pointer-events-none absolute inset-0 z-[8]" initial={{ opacity: 0 }} animate={{ opacity: bloom && !doorOpen ? 1 : 0 }} transition={{ duration: doorOpen ? 0.3 : 1.6, ease: "easeOut" }} aria-hidden>
-          {FLOWERS.map((f) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <motion.img key={f.src} src={`/intro/${f.src}.webp`} alt="" draggable={false} className="absolute h-auto" style={{ left: `${f.l}%`, top: `${f.t}%`, width: `${f.w}%`, transformOrigin: f.o }} animate={{ rotate: [-f.r * 1.8, f.r * 1.8, -f.r * 1.8], scale: [1, 1.03, 1], y: ["0%", "-1.2%", "0%"] }} transition={{ duration: f.d, delay: f.delay, repeat: Infinity, ease: "easeInOut" }} />
-          ))}
+          <FlowerBunches />
           {/* a few petals drifting through */}
           {petals.slice(0, 9).map((p, i) => (<motion.span key={i} className="absolute block rounded-[60%_40%_60%_40%]" style={{ left: `${p.l}%`, top: "-3%", width: `${p.s * 0.12}cqw`, height: `${p.s * 0.09}cqw`, background: p.c, opacity: 0.85 }} animate={{ y: ["0cqh", "110cqh"], x: [0, p.x], rotate: [0, 520] }} transition={{ duration: p.d, delay: p.t * 0.3, repeat: Infinity, ease: "linear" }} />))}
         </motion.div>
@@ -262,36 +250,42 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
       {/* ===== the save-the-date page (outside the stage, so it always fits the real screen) ===== */}
         <motion.div className="intro-keep pointer-events-none absolute inset-0 z-[7] overflow-hidden" style={{ willChange: "opacity", transform: "translateZ(0)", backgroundColor: "#5a2410", ...(dateReady ? { WebkitMaskImage: "linear-gradient(180deg, #000 84%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 84%, transparent 100%)" } : {}) }} initial={{ opacity: 0 }} animate={{ opacity: portal ? 1 : 0 }} transition={{ duration: 0.5, ease: "easeOut" }}>
           {/* the poster is always phone-shaped: full width on phones and tablets, a centred column on wide windows */}
-          <div className="absolute inset-y-0 left-1/2" style={{ width: "min(100cqw, calc(100cqh * 0.757))", transform: "translateX(-50%)", containerType: "size" }}>
+          <div className="absolute left-1/2 top-0" style={{ width: "min(100cqw, calc(100svh * 0.757))", height: "114svh", transform: "translateX(-50%)", containerType: "size" }}>
           {/* the save-the-date page; it scrolls away with the page */}
           <div className="absolute inset-0">
             <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: portal ? 1 : 1.1 }} transition={{ duration: 3, ease: [0.2, 0.7, 0.2, 1] }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/intro/poster.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "50% 50%" }} />
+              <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 20%, #7a3416 0%, #5f2410 55%, #4a1a0a 100%)" }} />
+              <div className="absolute inset-0" style={{ opacity: 0.35, backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.1  0 0 0 0 0.02  0 0 0 0.9 -0.3'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>\")" }} />
+              {/* the picture sits at the foot; its top dissolves into the leather above, so the extra lines of text have room */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/intro/poster.webp" alt="" draggable={false} className="absolute inset-x-0 bottom-0 w-full object-cover" style={{ top: "14svh", height: "100svh", objectPosition: "50% 100%", WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 26%)", maskImage: "linear-gradient(180deg, transparent 0%, #000 26%)" }} />
             </motion.div>
+            {/* a soft dark patch behind the heading, over the flower corner */}
+            <div className="pointer-events-none absolute left-0 top-0" style={{ width: "62%", height: "12%", background: "radial-gradient(ellipse at 18% 50%, rgba(45,12,2,0.62), rgba(45,12,2,0) 72%)" }} />
             {/* soft vignette keeps the lettering readable */}
             <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0) 40%, rgba(25,6,0,0.35) 100%)" }} />
 
-            <div className="absolute left-1/2" style={{ top: "4.6%", width: "min(100cqw, 50cqh)", transform: "translateX(-50%)", containerType: "inline-size" }}>
-              <div className="text-center" style={{ color: "#f1dbb2", fontFamily: "var(--font-cormorant), serif", textShadow: "0 2px 12px rgba(30,8,0,0.7)" }}>
-                <motion.div initial={{ opacity: 0, y: -8 }} animate={namesOn ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }} transition={{ duration: 1.2 }} style={{ fontSize: "6.4cqw", letterSpacing: "0.42em", fontWeight: 500, paddingLeft: "0.42em" }}>SAVE THE DATE</motion.div>
-                <motion.div initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ duration: 1.2, delay: 0.5 }} style={{ fontSize: "5cqw", fontStyle: "italic", marginTop: "1.2cqw", color: "#e8cf9e" }}>for the wedding of</motion.div>
-                {[["S", "TUTI", 0.9], ["A", "BHISHEK", 2.4]].map(([cap, rest, d], row) => (
-                  <div key={row}>
-                    {row === 1 && <motion.div initial={{ opacity: 0, scale: 0 }} animate={namesOn ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }} transition={{ delay: 2, type: "spring", stiffness: 120 }} style={{ fontSize: "9cqw", lineHeight: 1, color: "#e0b95c", fontWeight: 400 }}>&amp;</motion.div>}
-                    <h2 className="whitespace-nowrap" style={{ fontSize: "13cqw", lineHeight: 1.02, fontWeight: 500, letterSpacing: "0.06em", marginTop: row === 0 ? "1.4cqw" : 0, color: "#f6e4bd" }} aria-label={`${cap}${rest}`}>
-                      {`${cap}${rest}`.split("").map((ch, i) => (
-                        <motion.span key={i} aria-hidden className="inline-block" style={{ fontSize: i === 0 ? "1em" : "0.74em" }} initial={{ opacity: 0, y: "3cqw", filter: "blur(8px)" }} animate={namesOn ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: "3cqw", filter: "blur(8px)" }} transition={{ delay: (d as number) + i * 0.08, duration: 0.8, ease: "easeOut" }}>{ch}</motion.span>
-                      ))}
-                    </h2>
+            <div className="absolute left-1/2" style={{ top: "3.4%", width: "min(100cqw, calc(100svh * 0.757))", transform: "translateX(-50%)", containerType: "inline-size" }}>
+              <div className="text-center" style={{ color: "#f1dbb2", fontFamily: "var(--font-cormorant), serif", textShadow: "0 1px 3px rgba(30,8,0,0.9), 0 2px 12px rgba(30,8,0,0.7)", padding: "0 7cqw" }}>
+                <motion.div initial={{ opacity: 0, y: -8 }} animate={namesOn ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }} transition={{ duration: 1.2 }} style={{ fontSize: "5.4cqw", letterSpacing: "0.38em", fontWeight: 600, paddingLeft: "0.38em", color: "#fff1d0" }}>SAVE THE DATE</motion.div>
+                <motion.div initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ duration: 1.2, delay: 0.5 }} style={{ fontSize: "4.6cqw", fontStyle: "italic", marginTop: "1cqw", color: "#e8cf9e" }}>for the wedding of</motion.div>
+                {[
+                  { name: "Stuti", lines: "Granddaughter of Shrimati Ganga Devi and Late Shri Gauri Datt Kandpal\nDaughter of Srimati Sarita Kandpal and Shri Shekhar Chandra Kandpal", d: 0.9 },
+                  { name: "Abhishek", lines: "Son of Shrimati Snehlata Chaudhary and Shri Sanjay Chaudhary", d: 2.6 },
+                ].map((p, row) => (
+                  <div key={p.name}>
+                    {row === 1 && <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={namesOn ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }} transition={{ delay: 2.1, duration: 0.8 }} style={{ fontSize: "6cqw", fontStyle: "italic", color: "#e0b95c", margin: "2.2cqw 0 0.4cqw" }}>And</motion.div>}
+                    <motion.h2 style={{ fontSize: "11cqw", lineHeight: 1.05, fontWeight: 500, letterSpacing: "0.07em", marginTop: row === 0 ? "1.6cqw" : 0, color: "#f6e4bd", textTransform: "uppercase" }} initial={{ opacity: 0, y: "3cqw", filter: "blur(8px)" }} animate={namesOn ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: "3cqw", filter: "blur(8px)" }} transition={{ delay: p.d, duration: 1.4, ease: "easeOut" }}>{p.name}</motion.h2>
+                    <motion.p initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ delay: p.d + 0.9, duration: 1.2 }} style={{ fontSize: "2.8cqw", lineHeight: 1.5, fontStyle: "italic", color: "#ead7ae", marginTop: "1cqw", whiteSpace: "pre", margin: "1cqw -3cqw 0" }}>({p.lines})</motion.p>
                   </div>
                 ))}
-                <motion.div className="mx-auto flex items-center justify-center" style={{ gap: "2.4cqw", marginTop: "3cqw", width: "64cqw" }} initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ delay: 3.4, duration: 1 }}>
+                <motion.div className="mx-auto flex items-center justify-center" style={{ gap: "2.4cqw", marginTop: "3.4cqw", width: "64cqw" }} initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ delay: 4.2, duration: 1 }}>
                   <span style={{ height: 1, flex: 1, background: "linear-gradient(90deg, transparent, #d9a93a)" }} /><span style={{ color: "#e0b95c", fontSize: "5cqw" }}>❖</span><span style={{ height: 1, flex: 1, background: "linear-gradient(270deg, transparent, #d9a93a)" }} />
                 </motion.div>
               </div>
-              <div className="relative" style={{ marginTop: "-6cqw", pointerEvents: "auto" }}>
-                <HScrollDate enabled={dateReady} light hint="Pull to unroll the date" />
+              <div className="relative" style={{ marginTop: "0cqw", pointerEvents: "auto" }}>
+                <HScrollDate enabled={dateReady} unit={0.51} light hint="Pull to unroll the date" />
               </div>
             </div>
 

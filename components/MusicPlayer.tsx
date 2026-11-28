@@ -6,7 +6,7 @@ const BASE = 0.7;   // full volume
 
 // Two soundtracks. Track 1 plays through the opening and fades out as the story begins; track 2 fades in with
 // the story and plays until the story has fully passed (the fade-out starts when the last story card is
-// leaving, which leaves a little margin to keep scrolling). A speaker button mutes everything.
+// leaving, which leaves a little margin to keep scrolling). There is no mute control: the music is part of the invitation.
 export default function MusicPlayer({ storyEnter, storyLeave, storyP }: { storyEnter: MotionValue<number>; storyLeave: MotionValue<number>; storyP: MotionValue<number> }) {
   const a1 = useRef<HTMLAudioElement>(null);
   const a2 = useRef<HTMLAudioElement>(null);
@@ -63,20 +63,6 @@ export default function MusicPlayer({ storyEnter, storyLeave, storyP }: { storyE
     <>
       <audio ref={a1} src="/audio/opening.mp3" loop preload="auto" />
       <audio ref={a2} src="/audio/story.mp3" loop preload="auto" />
-      {!done && (
-        <button
-          onClick={(e) => { e.stopPropagation(); setMuted((m) => !m); if (!playingRef.current) start(); }}
-          aria-label={muted ? "Turn the music on" : "Turn the music off"}
-          className="fixed z-[60] flex h-10 w-10 items-center justify-center rounded-full border border-[#f2c75c]/80 bg-[#2a1608]/70 text-[#ffe9a8] shadow-lg backdrop-blur"
-          style={{ top: "max(env(safe-area-inset-top), 8px)", right: "max(calc(50% - var(--shell-w) / 2 + 34px), 34px)" }}
-        >
-          {muted || !playing ? (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m16 9 5 6M21 9l-5 6" /></svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
-          )}
-        </button>
-      )}
     </>
   );
 }
