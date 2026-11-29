@@ -43,7 +43,12 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
               exit={{ y: ["0%", "-62%", "-62%"], scale: [1, 1, 3.6], opacity: [1, 1, 0], transition: { duration: 1.9, delay: 0.7, times: [0, 0.45, 1], ease: "easeInOut" } }}
             >
               <div className="absolute inset-[10px] rounded-[6px]" style={{ border: "1px solid rgba(184,134,43,0.6)" }} />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center" style={{ color: "#c2570c", fontSize: "3.4rem", lineHeight: 1, textShadow: "0 0 18px rgba(255,200,80,0.8)" }}>✿</div>
+              {/* Ganesh ji, in gold, at the heart of the invitation card */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ height: "44%", aspectRatio: "458 / 610" }}>
+                <div className="absolute rounded-full" style={{ inset: "-18% -30%", background: "radial-gradient(circle, rgba(242,199,92,0.38) 0%, rgba(242,199,92,0) 66%)" }} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/intro/ganesh-gold.png" alt="Lord Ganesha" draggable={false} className="relative h-full w-full" style={{ filter: "drop-shadow(0 6px 10px rgba(120,70,10,0.35))" }} />
+              </div>
             </motion.div>
 
             {/* the front of the envelope: only the three folds, so the card can rise out between them and the flap */}
@@ -79,11 +84,6 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
                 <polygon points="0,0 100,0 50,100" fill="none" stroke="#b8862b" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
                 <polygon points="6,0 94,0 50,90" fill="none" stroke="#b8862b" strokeWidth="0.3" strokeOpacity="0.6" vectorEffect="non-scaling-stroke" />
               </svg>
-              {/* Ganesh ji in gold leaf, above the seal: the line-art is used as a stencil, filled with a metallic gold gradient */}
-              <div className="pointer-events-none absolute left-1/2" style={{ top: "7%", height: "48%", aspectRatio: "276 / 400", transform: "translateX(-50%)", backfaceVisibility: "hidden" }} aria-hidden>
-                <div className="absolute rounded-full" style={{ inset: "-14% -22%", background: "radial-gradient(circle, rgba(226,176,74,0.28) 0%, rgba(226,176,74,0) 68%)" }} />
-                <div className="absolute inset-0" style={{ WebkitMaskImage: "url(/intro/ganesh-line.webp)", maskImage: "url(/intro/ganesh-line.webp)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "linear-gradient(150deg,#fff0b0 0%,#e8b94e 30%,#b8862b 55%,#f3d57c 78%,#c9962f 100%)", filter: "drop-shadow(0 1px 0 rgba(255,250,225,0.9)) drop-shadow(0 2px 3px rgba(110,64,10,0.5))" }} />
-              </div>
               <div className="absolute inset-0" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", background: "linear-gradient(180deg,#7a1424,#4f0b17)", transform: "rotateX(180deg)", backfaceVisibility: "hidden" }} />
             </motion.div>
 
