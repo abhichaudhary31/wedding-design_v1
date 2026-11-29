@@ -301,7 +301,7 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
                 </motion.div>
               </div>
               <div className="relative" style={{ marginTop: "0cqw", pointerEvents: "auto" }}>
-                <HScrollDate enabled={dateReady} unit={0.51} light hint="Pull to unroll the date" />
+                <HScrollDate enabled={dateReady} unit={0.6} light hint="Pull to unroll the date" />
               </div>
             </div>
             </motion.div>

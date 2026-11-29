@@ -79,6 +79,11 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
                 <polygon points="0,0 100,0 50,100" fill="none" stroke="#b8862b" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
                 <polygon points="6,0 94,0 50,90" fill="none" stroke="#b8862b" strokeWidth="0.3" strokeOpacity="0.6" vectorEffect="non-scaling-stroke" />
               </svg>
+              {/* Ganesh ji in gold leaf, above the seal: the line-art is used as a stencil, filled with a metallic gold gradient */}
+              <div className="pointer-events-none absolute left-1/2" style={{ top: "7%", height: "48%", aspectRatio: "276 / 400", transform: "translateX(-50%)", backfaceVisibility: "hidden" }} aria-hidden>
+                <div className="absolute rounded-full" style={{ inset: "-14% -22%", background: "radial-gradient(circle, rgba(226,176,74,0.28) 0%, rgba(226,176,74,0) 68%)" }} />
+                <div className="absolute inset-0" style={{ WebkitMaskImage: "url(/intro/ganesh-line.webp)", maskImage: "url(/intro/ganesh-line.webp)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "linear-gradient(150deg,#fff0b0 0%,#e8b94e 30%,#b8862b 55%,#f3d57c 78%,#c9962f 100%)", filter: "drop-shadow(0 1px 0 rgba(255,250,225,0.9)) drop-shadow(0 2px 3px rgba(110,64,10,0.5))" }} />
+              </div>
               <div className="absolute inset-0" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", background: "linear-gradient(180deg,#7a1424,#4f0b17)", transform: "rotateX(180deg)", backfaceVisibility: "hidden" }} />
             </motion.div>
 
