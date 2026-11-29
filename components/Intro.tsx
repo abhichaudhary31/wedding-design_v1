@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import FlowerBanner from "./FlowerBanner";
 import FlowerBunches from "./FlowerBunches";
@@ -51,6 +51,8 @@ type Petal = { l: number; s: number; d: number; t: number; x: number; c: string 
 export default function Intro({ onReady, storyP }: { onReady?: () => void; storyP: MotionValue<number> }) {
   const { scrollY } = useScroll();
   const showerOpacity = useTransform(scrollY, [0, 520], [1, 0]);
+  const [scrolled, setScrolled] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12));
   const [pct, setPct] = useState(0);
   const [petals, setPetals] = useState<Petal[]>([]);
   const [fly, setFly] = useState(false);
@@ -69,6 +71,15 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
   const [portal, setPortal] = useState(false);     // the next frame comes out of the door
   const [namesOn, setNamesOn] = useState(false);
   const [dateReady, setDateReady] = useState(false);
+  const nudge = dateReady && !scrolled;
+  // the little hop that tells the visitor there is more beneath. ONE shared value drives the artwork, the names and the date,
+  // so they move in perfect lockstep. It stops (and settles back to rest) the moment they scroll.
+  const hopY = useMotionValue(0);
+  useEffect(() => {
+    if (!nudge) { animate(hopY, 0, { duration: 0.3 }); return; }
+    const c = animate(hopY, [0, -26, 0, -13, 0], { duration: 1.5, ease: "easeOut", times: [0, 0.3, 0.6, 0.8, 1], repeat: Infinity, repeatDelay: 2.4, delay: 1.2 });
+    return () => c.stop();
+  }, [nudge, hopY]);
   const started = useRef(false);
   const resolve = useMotionValue(0); // 0 → 1: the front-view artwork comes into focus and grows to fill the frame
 
@@ -252,26 +263,30 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
           {/* the poster is always phone-shaped: full width on phones and tablets, a centred column on wide windows */}
           <div className="absolute left-1/2 top-0" style={{ width: "min(100cqw, calc(100svh * 0.757))", height: "114svh", transform: "translateX(-50%)", containerType: "size" }}>
           {/* the save-the-date page; it scrolls away with the page */}
-          <div className="absolute inset-0">
+                    <div className="absolute inset-0">
             <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: portal ? 1 : 1.1 }} transition={{ duration: 3, ease: [0.2, 0.7, 0.2, 1] }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 20%, #7a3416 0%, #5f2410 55%, #4a1a0a 100%)" }} />
               <div className="absolute inset-0" style={{ opacity: 0.35, backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.1  0 0 0 0 0.02  0 0 0 0.9 -0.3'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>\")" }} />
               {/* the picture sits at the foot; its top dissolves into the leather above, so the extra lines of text have room */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/intro/poster.webp" alt="" draggable={false} className="absolute inset-x-0 bottom-0 w-full object-cover" style={{ top: "14svh", height: "100svh", objectPosition: "50% 100%", WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 26%)", maskImage: "linear-gradient(180deg, transparent 0%, #000 26%)" }} />
+              {/* the artwork hops now and then, until they scroll, so they sense there is more beneath */}
+              <motion.div className="absolute inset-0" style={{ y: hopY }}>
+                <img src="/intro/poster.webp" alt="" draggable={false} className="absolute inset-x-0 bottom-0 w-full object-cover" style={{ top: "14svh", height: "100svh", objectPosition: "50% 100%", WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 26%)", maskImage: "linear-gradient(180deg, transparent 0%, #000 26%)" }} />
+              </motion.div>
             </motion.div>
             {/* a soft dark patch behind the heading, over the flower corner */}
             <div className="pointer-events-none absolute left-0 top-0" style={{ width: "62%", height: "12%", background: "radial-gradient(ellipse at 18% 50%, rgba(45,12,2,0.62), rgba(45,12,2,0) 72%)" }} />
             {/* soft vignette keeps the lettering readable */}
             <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0) 40%, rgba(25,6,0,0.35) 100%)" }} />
 
+            <motion.div className="absolute inset-0" style={{ y: hopY }}>
             <div className="absolute left-1/2" style={{ top: "3.4%", width: "min(100cqw, calc(100svh * 0.757))", transform: "translateX(-50%)", containerType: "inline-size" }}>
               <div className="text-center" style={{ color: "#f1dbb2", fontFamily: "var(--font-cormorant), serif", textShadow: "0 1px 3px rgba(30,8,0,0.9), 0 2px 12px rgba(30,8,0,0.7)", padding: "0 7cqw" }}>
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={namesOn ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }} transition={{ duration: 1.2 }} style={{ fontSize: "5.4cqw", letterSpacing: "0.38em", fontWeight: 600, paddingLeft: "0.38em", color: "#fff1d0" }}>SAVE THE DATE</motion.div>
                 <motion.div initial={{ opacity: 0 }} animate={namesOn ? { opacity: 1 } : { opacity: 0 }} transition={{ duration: 1.2, delay: 0.5 }} style={{ fontSize: "4.6cqw", fontStyle: "italic", marginTop: "1cqw", color: "#e8cf9e" }}>for the wedding of</motion.div>
                 {[
-                  { name: "Stuti", lines: "Granddaughter of Shrimati Ganga Devi and Late Shri Gauri Datt Kandpal\nDaughter of Srimati Sarita Kandpal and Shri Shekhar Chandra Kandpal", d: 0.9 },
+                  { name: "Stuti", lines: "Granddaughter of Shrimati Ganga Devi and Late Gauri Datt Kandpal\nDaughter of Srimati Sarita Kandpal and Shri Shekhar Chandra Kandpal", d: 0.9 },
                   { name: "Abhishek", lines: "Son of Shrimati Snehlata Chaudhary and Shri Sanjay Chaudhary", d: 2.6 },
                 ].map((p, row) => (
                   <div key={p.name}>
@@ -288,12 +303,8 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
                 <HScrollDate enabled={dateReady} unit={0.51} light hint="Pull to unroll the date" />
               </div>
             </div>
-
-            {/* scroll cue */}
-            <motion.div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "max(5.5svh, 36px)", color: "#f1dbb2", textShadow: "0 1px 6px rgba(30,8,0,0.9)" }} initial={{ opacity: 0 }} animate={dateReady ? { opacity: 1 } : { opacity: 0 }} transition={{ delay: 1.5, duration: 1 }}>
-              <span className="text-xs font-semibold uppercase tracking-[0.35em]">Scroll</span>
-              <motion.span className="text-2xl leading-none" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>⌄</motion.span>
             </motion.div>
+
           </div>
 
           {/* flowers showering over the whole page */}

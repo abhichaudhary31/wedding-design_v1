@@ -87,11 +87,11 @@ export default function Home() {
           <Reveal className={card}>
             <p className="font-deva text-2xl text-[#9a6b1e]">आपकी उपस्थिति ही हमारे लिए आशीर्वाद है।</p>
             <h2 className="font-script mt-2 py-3 text-5xl leading-[1.3] text-[#8a5a1a]">Looking forward to welcome you</h2>
-            <div className="mx-auto mt-3 max-w-xs text-lg leading-snug text-[#4a3216]">
+            <div className="-mx-2 mt-3 whitespace-nowrap leading-snug text-[#4a3216]" style={{ fontSize: "clamp(12px, 3.6cqw, 18px)" }}>
               <p>Mrs. Radha and Mr. Prakash Chandra Kandpal</p>
               <p className="mt-2">Mrs. Hema and Mr. Ramesh Chandra Kandpal</p>
-              <p className="mt-2">Somya, Anvesh</p>
-              <p className="mt-2">Shalini, Divyanshu, Gaurav</p>
+              <p className="mt-2">Somya Kandpal and Anvesh Seelam</p>
+              <p className="mt-2">Sanjana, Divyanshu, Gaurav</p>
               <p className="mt-2">Mahalakshmi</p>
             </div>
           </Reveal>

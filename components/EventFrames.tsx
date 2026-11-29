@@ -46,8 +46,11 @@ export default function EventFrames() {
       {/* the location of all the functions, with a link that opens Google Maps */}
       <div className="relative px-[6cqw] pb-[6cqw] pt-[3cqw] text-center" style={{ background: "linear-gradient(180deg, #855331 0%, #5a3820 100%)", containerType: "inline-size" }}>
         <motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-10% 0px" }} transition={{ duration: 0.9, ease: "easeOut" }}>
-          <div style={{ ...sans, fontWeight: 800, fontSize: "4.6cqw", color: "#fff3d8", letterSpacing: "0.04em" }}>At the residence</div>
-          <h3 className="font-script" style={{ fontSize: "16cqw", lineHeight: 1.12, color: "#ffd9a0", textShadow: "0 1px 0 rgba(255,255,255,0.25)", margin: "1cqw 0 3cqw" }}>Location</h3>
+          <h3 className="font-script" style={{ fontSize: "16cqw", lineHeight: 1.12, color: "#ffd9a0", textShadow: "0 1px 0 rgba(255,255,255,0.25)", margin: "0 0 2cqw" }}>Location</h3>
+          <div style={{ ...sans, fontWeight: 800, fontSize: "4.6cqw", lineHeight: 1.35, color: "#fff3d8", letterSpacing: "0.02em", margin: "0 0 4cqw", textShadow: "0 1px 8px rgba(10,10,30,0.7)" }}>
+            Lakshmi Banquet Hall
+            <span style={{ display: "block", fontWeight: 600, fontSize: "3.8cqw", opacity: 0.95, marginTop: "0.8cqw" }}>Near Block Office, Kathghariya, Haldwani</span>
+          </div>
           <a href={MAPS} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-[2.4cqw] rounded-full border-2 border-[#f6dca0] bg-[#2a1608]/70 px-[6cqw] py-[3cqw] text-[#fff2d0] shadow-lg backdrop-blur-sm" style={{ ...sans, fontSize: "4.4cqw", fontWeight: 700, letterSpacing: "0.03em" }} aria-label="Open the venue location in Google Maps">
             <span aria-hidden>📍</span><span>Open in Google Maps</span><span aria-hidden>↗</span>
           </a>
