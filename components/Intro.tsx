@@ -51,6 +51,7 @@ type Petal = { l: number; s: number; d: number; t: number; x: number; c: string 
 export default function Intro({ onReady, storyP }: { onReady?: () => void; storyP: MotionValue<number> }) {
   const { scrollY } = useScroll();
   const showerOpacity = useTransform(scrollY, [0, 520], [1, 0]);
+  const cueOpacity = useTransform(scrollY, [0, 160], [1, 0]);   // the chevron melts away as soon as they start scrolling
   const [scrolled, setScrolled] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12));
   const [pct, setPct] = useState(0);
@@ -303,6 +304,15 @@ export default function Intro({ onReady, storyP }: { onReady?: () => void; story
                 <HScrollDate enabled={dateReady} unit={0.51} light hint="Pull to unroll the date" />
               </div>
             </div>
+            </motion.div>
+
+            {/* a small glowing chevron near the foot of the screen, bouncing downward; it fades away as they start to scroll */}
+            <motion.div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: "calc(100svh - max(11svh, 84px))", opacity: cueOpacity }} aria-hidden>
+              <motion.div initial={{ opacity: 0 }} animate={dateReady ? { opacity: 1 } : { opacity: 0 }} transition={{ delay: 1.5, duration: 1 }}>
+                <motion.svg viewBox="0 0 24 24" width="48" height="48" style={{ filter: "drop-shadow(0 0 6px rgba(255,214,120,0.85)) drop-shadow(0 1px 3px rgba(30,8,0,0.8))" }} animate={{ y: [0, 12, 0], opacity: [0.45, 1, 0.45] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
+                  <path d="M5 8 L12 15 L19 8" fill="none" stroke="#ffe9a8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                </motion.svg>
+              </motion.div>
             </motion.div>
 
           </div>

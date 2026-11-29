@@ -3,7 +3,7 @@ import Reveal from "./Reveal";
 import ScrollDate from "./ScrollDate";
 
 const EVENTS = [
-  { hindi: "संगीत", big: "15", month: "FEBRUARY 2027", label: "SANGEET", note: "Monday · 1:30 PM onwards. An afternoon of dance, drama and Bollywood remixes." },
+  { hindi: "संगीत", big: "15", month: "FEBRUARY 2027", label: "SANGEET", note: "Monday · 12:30 PM onwards. An afternoon of dance, drama and Bollywood remixes." },
   { hindi: "मेहंदी", big: "15", month: "FEBRUARY 2027", label: "MEHNDI", note: "Monday · 6:00 PM onwards. Henna, hidden initials and festive songs." },
   { hindi: "हल्दी", big: "16", month: "FEBRUARY 2027", label: "HALDI", note: "Tuesday · 9:00 AM onwards. Golden hands, yellow laughter and a lot of turmeric." },
   { hindi: "गणेश पूजा · सुआल पथाई", big: "16", month: "FEBRUARY 2027", label: "GANESH PUJA", note: "Tuesday · 10:30 AM. Ganesh Puja and Suwal Pathai." },

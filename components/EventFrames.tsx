@@ -10,7 +10,7 @@ type Frame = { note?: string; ink?: string; id: string; img: string; w: number; 
 // text sits on the artwork without a seam, and each frame fades in over the one before it.
 const FRAMES: Frame[] = [
   { id: "ganesh", img: "ganesh", w: 1132, h: 1524, hi: "#834623", top: "#834623", ink: "#fff3d8", date: "15th Feb 2027", title: "Ganesh Puja", titleColor: "#ffd9a0", line: "9:00 AM ONWARDS", note: "(at residence)" },
-  { id: "sangeet", img: "sangeet", w: 768, h: 1376, hi: "#aa7464", top: "#aa7464", ink: "#fff3d8", date: "15th Feb 2027", title: "Sangeet", titleColor: "#ffd2e6", line: "1:30 PM ONWARDS" },
+  { id: "sangeet", img: "sangeet", w: 768, h: 1376, hi: "#aa7464", top: "#aa7464", ink: "#fff3d8", date: "15th Feb 2027", title: "Sangeet", titleColor: "#ffd2e6", line: "12:30 PM ONWARDS" },
   { id: "mehndi", img: "mehndi", w: 1132, h: 1228, hi: "#626879", top: "#626879", ink: "#fff3d8", date: "15th Feb 2027", title: "Mehndi", titleColor: "#ffd9e8", line: "6:00 PM ONWARDS" },
   { id: "haldi", img: "haldi", w: 1132, h: 1260, hi: "#c78c43", top: "#c78c43", date: "16th Feb 2027", title: "Haldi", titleColor: "#fbe84a", line: "9:00 AM ONWARDS", shadow: "0 1px 0 rgba(120,70,0,0.9), 0 0 12px rgba(120,70,0,0.55)" },
     { id: "suwal", img: "suwal", w: 768, h: 1119, hi: "#554432", top: "#554432", ink: "#fff3d8", date: "16th Feb 2027", title: "Suwal Pathai", titleColor: "#ffd9a0", line: "10:30 AM ONWARDS" },

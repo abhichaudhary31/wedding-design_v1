@@ -45,8 +45,8 @@ export default function HScrollDate({ enabled, unit = 1.02, light = false, hint 
         <motion.div className="relative overflow-hidden" style={{ width: paperW, height: `calc(${H} * var(--u))`, background: "linear-gradient(180deg,#d9bf8a 0%,#f7ecc9 9%,#fff8e3 50%,#f7ecc9 91%,#d9bf8a 100%)", boxShadow: "inset calc(1.4 * var(--u)) 0 calc(2 * var(--u)) rgba(160,110,40,0.2)" }}>
           <motion.div className="absolute left-0 top-0 flex items-center justify-center" style={{ width: `calc(${OPEN} * var(--u))`, height: "100%", opacity: textOpacity }}>
             <div className="absolute" style={{ inset: "calc(1.6 * var(--u))", border: "calc(0.3 * var(--u)) solid rgba(184,134,43,0.65)", outline: "calc(0.18 * var(--u)) solid rgba(184,134,43,0.4)", outlineOffset: "calc(0.6 * var(--u))" }} />
-            <div className="relative flex items-center" style={{ gap: "calc(4 * var(--u))" }}>
-              <div className="font-script" style={{ fontSize: "calc(17 * var(--u))", lineHeight: 0.9, color: "#8a5a1a", textShadow: "0 calc(0.3 * var(--u)) 0 rgba(184,134,43,0.3)" }}>16</div>
+            <div className="relative flex items-center" style={{ gap: "calc(3 * var(--u))" }}>
+              <div className="font-script whitespace-nowrap" style={{ fontSize: "calc(12.5 * var(--u))", lineHeight: 0.9, color: "#8a5a1a", textShadow: "0 calc(0.3 * var(--u)) 0 rgba(184,134,43,0.3)" }}>15 &amp; 16</div>
               <div className="text-left" style={{ fontFamily: "var(--font-cormorant), serif", color: "#6b4a2a" }}>
                 <div className="font-deva" style={{ fontSize: "calc(3.6 * var(--u))", color: "#9a6b1e" }}>शुभ विवाह</div>
                 <div style={{ fontSize: "calc(4 * var(--u))", letterSpacing: "0.24em", fontWeight: 700, marginTop: "calc(0.2 * var(--u))" }}>FEBRUARY</div>
