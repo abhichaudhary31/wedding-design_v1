@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 // The cover is a sealed envelope. One wax seal marked OPEN.
 // Idle: the envelope floats, gold dust twinkles and petals drift past; the seal pulses with rings of light.
-// On tap: the seal shatters, a burst of sparks and petals flies out, the flap flips up in 3D, the invitation card slides out of the
+// On tap: (the card then rests for about 1s with Ganesh ji in view before it swells and the envelope falls away) the seal shatters, a burst of sparks and petals flies out, the flap flips up in 3D, the invitation card slides out of the
 // envelope and swells toward you until it fills the screen — and the envelope tumbles away beneath it, revealing the opening.
 // (Phones only allow sound after a tap, so this tap also starts the music.)
 const E = [0.65, 0, 0.3, 1] as const;
@@ -27,12 +27,12 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
           aria-label="Open the invitation"
           className="fixed-shell z-[80] overflow-hidden"
           style={{ cursor: "pointer", background: "transparent", perspective: 1600 }}
-          exit={{ transition: { duration: 3.4 } }}
+          exit={{ transition: { duration: 4.1 } }}
         >
           {/* everything floats and breathes a little, like the envelope is held in the air */}
           <motion.div className="absolute inset-0" animate={{ y: [0, -7, 0], rotate: [-0.35, 0.35, -0.35], scale: [1, 1.012, 1] }} transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}>
             {/* the inside of the envelope */}
-            <motion.div className="absolute inset-0" style={{ background: "linear-gradient(180deg,#7a1424,#4a0a15)" }} exit={{ y: "112%", rotate: 4 }} transition={{ duration: 1.5, delay: 1.45, ease: E }}>
+            <motion.div className="absolute inset-0" style={{ background: "linear-gradient(180deg,#7a1424,#4a0a15)" }} exit={{ y: "112%", rotate: 4 }} transition={{ duration: 1.5, delay: 2.45, ease: E }}>
               <div className="absolute inset-0" style={{ backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M20 4 L36 20 L20 36 L4 20Z' fill='none' stroke='%23f2c75c' stroke-opacity='.22' stroke-width='1'/><circle cx='20' cy='20' r='1.6' fill='%23f2c75c' fill-opacity='.4'/></svg>\")" }} />
             </motion.div>
 
@@ -40,7 +40,7 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
             <motion.div
               className="absolute left-1/2 z-[1] rounded-[10px]"
               style={{ top: "30%", width: "76%", height: "58%", marginLeft: "-38%", background: "linear-gradient(180deg,#fffaf0,#f5e8c8)", border: "2px solid #d9a93a", boxShadow: "0 0 0 6px rgba(255,248,230,0.9), 0 0 0 7px #d9a93a, 0 20px 40px rgba(0,0,0,0.45)" }}
-              exit={{ y: ["0%", "-62%", "-62%"], scale: [1, 1, 3.6], opacity: [1, 1, 0], transition: { duration: 1.9, delay: 0.7, times: [0, 0.45, 1], ease: "easeInOut" } }}
+              exit={{ y: ["0%", "-62%", "-62%", "-62%"], scale: [1, 1, 1, 3.6], opacity: [1, 1, 1, 0], transition: { duration: 2.9, delay: 0.7, times: [0, 0.295, 0.64, 1], ease: "easeInOut" } }}
             >
               <div className="absolute inset-[10px] rounded-[6px]" style={{ border: "1px solid rgba(184,134,43,0.6)" }} />
               {/* Ganesh ji, in gold, at the heart of the invitation card */}
@@ -52,7 +52,7 @@ export default function EnterGate({ open, onEnter }: { open: boolean; onEnter: (
             </motion.div>
 
             {/* the front of the envelope: only the three folds, so the card can rise out between them and the flap */}
-            <motion.div className="absolute inset-0 z-[2]" exit={{ y: "112%", rotate: -3 }} transition={{ duration: 1.5, delay: 1.5, ease: E }}>
+            <motion.div className="absolute inset-0 z-[2]" exit={{ y: "112%", rotate: -3 }} transition={{ duration: 1.5, delay: 2.5, ease: E }}>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
                 <defs>
                   <linearGradient id="env-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d8c6a0" /><stop offset="1" stopColor="#f3e6c8" /></linearGradient>
